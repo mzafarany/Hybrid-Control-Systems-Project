@@ -77,6 +77,7 @@ The simulation models themselves were **not** changed apart from those path and 
 | 9 | **Stateflow.** Stabilization entry is `mode = stab_mode; th0_ref = theta0;`, so you pick the stabilizer (1 LQR, 2 PP, 3 PID) in the parameter file, with no chart edits. | `Controller/Chart` |
 | 10 | **Stateflow `Safe_Stop` state**, latched: `\|θ0\| > th0_limit` from either state goes to mode 5, which outputs 0 V. This guard is checked before the others. Reset the ESP32 to leave it. | `Controller/Chart` |
 | 11 | InitFcn reloads `furuta_params_analysis_final` before every build, so stale gains can't get in | model callbacks |
+| 12 | **External mode** (XCP on Serial, USB, 921600 baud, COM4), StopTime = inf, parameters tunable, plus a **live dashboard**: θ0/θ1 scope and gauges, commanded vs applied voltage, filtered velocities, hybrid mode display and lamp, a **Motor_Enable** switch (bound to `Start`) and a **Stabilizer_Select** radio button (bound to `Controller/Stab_Mode_Select`). Start it with Hardware tab > Monitor & Tune. | root, `Controller` |
 
 All new constants are in section 8 of `params/furuta_params_analysis_final.m`: `Ts_hw, fc_vel, a_vel, V_dz, th1_offset, th0_limit, hw_enable, stab_mode, V_swing, k_arm_sw, K_pp_hw`. The simulation models don't use any of them.
 
@@ -147,6 +148,7 @@ The filter alone halves the voltage noise but adds lag, so it has to be paired w
 7. **Faster, cleaner sensing.** Run the controller at 2 ms (the ESP32 can easily). If you can, use a higher-resolution arm encoder (motor-side encoder × gear ratio), or estimate velocity with a Luenberger/Kalman observer from the linear model instead of differencing.
 
 ### 3.3 Controller items still open
-The hardware PID, pole placement, swing-up limit and Safe_Stop are now done in the fixed model (§2.1). These are still open:
-- **External mode** (XCP over serial or Wi-Fi). It's needed for the live dashboard and digital twin, for changing `hw_enable`/`stab_mode` without reflashing, and for logging θ0, θ1, V and mode for the sim-vs-experiment plots.
-- **A manual e-stop input.** For example, a push button on a GPIO that also forces Safe_Stop. Today the only stop is the arm limit or pulling power.
+The hardware PID, pole placement, swing-up limit, Safe_Stop and External mode with the live dashboard are now done in the fixed model (§2.1). These are still open:
+- **Digital twin in the dashboard.** The Simscape model can't run on the ESP32, so the animation has to run on the PC from the streamed θ0/θ1. One option: a small host-side MATLAB figure or Simulink 3D Animation driven by the External mode signals.
+- **A hardware e-stop input.** The dashboard Motor_Enable switch only works while the USB link is up. A push button on a free GPIO that forces Safe_Stop (or simply cuts the motor supply) is still needed for the demo.
+- **Logging for the report.** In the Simulink Data Inspector, turn on recording of the test-point signals during Monitor & Tune, then export the runs for the sim-vs-experiment plots.
