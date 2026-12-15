@@ -32,6 +32,21 @@ archive/                              superseded files kept for reference
 
 Simulink build/cache files go to `work/` (safe to delete).
 
-**Hardware run:** measure `V_dz` and `th1_offset` (docs §3.1), set them plus `stab_mode`
-(1 LQR, 2 PP, 3 PID) in `params/furuta_params_analysis_final.m` §8, run
-`test_controller_harness`, then Build, Deploy & Start `Furuta_Pendulum_Control_fixed.slx`.
+## Hardware run with the live dashboard (External mode)
+
+1. Measure `V_dz` and `th1_offset` (docs §3.1) and set them in section 8 of `params/furuta_params_analysis_final.m`.
+2. In MATLAB: `setup_project`, then `test_controller_harness` (desktop check, no board needed).
+3. Plug the ESP32 in over USB. In Device Manager, check its COM port. The model uses **COM4**: if yours is different, change it in
+   *Model Settings > Hardware Implementation > Target hardware resources > External mode*
+   (or *Host-board connection*), or edit `ExternalMode_COMPort_specify` before running `apply_hardware_fixes`.
+4. Open `hardware/Furuta_Pendulum_Control_fixed.slx` and go to the **Hardware** tab, then **Monitor & Tune**.
+   This builds, flashes and connects in one step. The dashboard on the right of the model then shows live data:
+   - θ0 and θ1 (scope + gauges), commanded and applied motor voltage, filtered velocities
+   - the hybrid mode (number + lamp): 1 LQR, 2 PP, 3 PID, 4 Swing-up, 5 SAFE STOP
+   - **Motor_Enable** switch: OFF sets the motor to 0 V (software stop)
+   - **Stabilizer_Select**: LQR / pole placement / PID, applied at the next catch
+5. Press **Stop** to disconnect. The ESP32 keeps running the last program until it's reset or unplugged.
+
+Hold the ESP32 **BOOT** button while flashing if the upload stalls at "Connecting...".
+
+`apply_hardware_fixes.m` regenerates the fixed model, dashboard included, from the original at any time.

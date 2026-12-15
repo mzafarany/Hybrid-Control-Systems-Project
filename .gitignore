@@ -1,0 +1,13 @@
+# Simulink / Embedded Coder build output (regenerated on every build)
+slprj/
+work/
+*_ert_rtw/
+*_grt_rtw/
+*.slxc
+*.autosave
+*.asv
+*.mexw64
+*.elf
+*.bin
+*.hex
+codegen/
