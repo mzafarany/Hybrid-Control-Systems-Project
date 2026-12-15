@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<SimscapeMultibodyImportXML version="2.0" xmlns="urn:mathworks:SimscapeMultibody:import" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<Created by="" on="11/17/26||18:42:53" using="Simscape Multibody Link Version 7.4" from="SolidWorks 33.1.2"/>
+<ModelUnits mass="kilogram" length="millimeter"/>
+<DataUnits mass="kilogram" length="meter"/>
+<RootAssembly name="Assem42024" uid="Assem42024" version="823">
+<AssemblyFile name="Assem42024.SLDASM" type="SolidWorks Assembly"/>
+<InstanceTree>
+<Instance name="motor shaft-1" uid="motor shaft-1" entityUid="motor shaft*:*Default">
+<Transform>
+<Rotation>0 -0.99999999999999989 -1.048763929452948e-14 0.99999999999999989 0 -1.2175172469064893e-16 1.2175172469064903e-16 -1.048763929452948e-14 0.99999999999999989</Rotation>
+<Translation>0 0 0</Translation>
+</Transform>
+</Instance>
+<Instance name="Part1-1" uid="Part1-1" entityUid="Part1*:*Default">
+<Transform>
+<Rotation>1 0 0 0 1 0 0 0 1</Rotation>
+<Translation>0 0.11249999999999993 0</Translation>
+</Transform>
+</Instance>
+<Instance name="L0-1" uid="L0-1" entityUid="L0*:*Default">
+<Transform>
+<Rotation>0.99999999999999989 -1.0472846860516359e-14 0 0 -1.1769094587363937e-16 -0.99999999999999989 1.047284686051636e-14 1 -1.1769094587363907e-16</Rotation>
+<Translation>0 0.10149999999999998 0.011000000000000162</Translation>
+</Transform>
+</Instance>
+<Instance name="L1-2" uid="L1-2" entityUid="L0*:*Default">
+<Transform>
+<Rotation>0.97153975415590077 -0.2368765629915546 -1.0476150686791578e-14 0.2368765629915546 0.97153975415590077 1.4882143271624407e-15 9.8254737679326338e-15 -3.9274139496114905e-15 1</Rotation>
+<Translation>1.1543500530453166e-15 0.11249999999999978 -0.10000000000000005</Translation>
+</Transform>
+</Instance>
+<Instance name="ga25-370_gear_motor-1" uid="ga25-370_gear_motor-1" grounded="true" entityUid="ga25-370_gear_motor*:*Default">
+<Transform>
+<Rotation>1.04744440165294e-14 1.04744440165294e-14 1 -1 0 1.04744440165294e-14 0 -1 1.04744440165294e-14</Rotation>
+<Translation>0 0 -0.0029999999999998465</Translation>
+</Transform>
+</Instance>
+</InstanceTree>
+<Constraints>
+<Concentric name="Concentric4">
+<ConstraintGeometry geomType="cylinder">
+<InstancePath>
+<Uid>motor shaft-1</Uid>
+</InstancePath>
+<Position>0 0 0.010999999999999996</Position>
+<Axis>0 0 -0.99999999999999989</Axis>
+</ConstraintGeometry>
+<ConstraintGeometry geomType="cylinder">
+<InstancePath>
+<Uid>ga25-370_gear_motor-1</Uid>
+</InstancePath>
+<Position>0 0 0</Position>
+<Axis>0 -1 0</Axis>
+</ConstraintGeometry>
+</Concentric>
+<Coincident name="Coincident59">
+<ConstraintGeometry geomType="plane">
+<InstancePath>
+<Uid>motor shaft-1</Uid>
+</InstancePath>
+<Position>0 0 0</Position>
+<Axis>0 0 -0.99999999999999989</Axis>
+</ConstraintGeometry>
+<ConstraintGeometry geomType="plane">
+<InstancePath>
+<Uid>ga25-370_gear_motor-1</Uid>
+</InstancePath>
+<Position>0 -0.0030000000000000001 0</Position>
+<Axis>0 -1 0</Axis>
+</ConstraintGeometry>
+</Coincident>
+<Coincident name="Coincident54">
+<ConstraintGeometry geomType="plane">
+<InstancePath>
+<Uid>motor shaft-1</Uid>
+</InstancePath>
+<Position>0 0 0</Position>
+<Axis>0 0.99999999999999989 0</Axis>
+</ConstraintGeometry>
+<ConstraintGeometry geomType="plane">
+<InstancePath>
+<Uid>L0-1</Uid>
+</InstancePath>
+<Position>0 0 0</Position>
+<Axis>0.99999999999999989 0 0</Axis>
+</ConstraintGeometry>
+</Coincident>
+<Coincident name="Coincident60">
+<ConstraintGeometry geomType="plane">
+<InstancePath>
+<Uid>motor shaft-1</Uid>
+</InstancePath>
+<Position>0 0 0.010999999999999996</Position>
+<Axis>0 0 0.99999999999999989</Axis>
+</ConstraintGeometry>
+<ConstraintGeometry geomType="plane">
+<InstancePath>
+<Uid>L0-1</Uid>
+</InstancePath>
+<Position>0 0 0</Position>
+<Axis>0 1 0</Axis>
+</ConstraintGeometry>
+</Coincident>
+<Coincident name="Coincident L0 face with motor shaft face">
+<ConstraintGeometry geomType="plane">
+<InstancePath>
+<Uid>motor shaft-1</Uid>
+</InstancePath>
+<Position>0.0014999999999999996 -0.001322875655532 0.010999999999999996</Position>
+<Axis>0.99999999999999989 0 0</Axis>
+</ConstraintGeometry>
+<ConstraintGeometry geomType="plane">
+<InstancePath>
+<Uid>L0-1</Uid>
+</InstancePath>
+<Position>0 0 0.099999999999999978</Position>
+<Axis>0 0 0.99999999999999989</Axis>
+</ConstraintGeometry>
+</Coincident>
+<Coincident name="Coincident55">
+<ConstraintGeometry geomType="plane">
+<InstancePath>
+<Uid>L0-1</Uid>
+</InstancePath>
+<Position>0 0 0</Position>
+<Axis>0 0 -0.99999999999999989</Axis>
+</ConstraintGeometry>
+<ConstraintGeometry geomType="plane">
+<InstancePath>
+<Uid>Part1-1</Uid>
+</InstancePath>
+<Position>0 -0.01100000000000001 0.010999999999999999</Position>
+<Axis>0 -1 -1.7347234759768055e-15</Axis>
+</ConstraintGeometry>
+</Coincident>
+<Concentric name="Concentric2">
+<ConstraintGeometry geomType="cylinder">
+<InstancePath>
+<Uid>L0-1</Uid>
+</InstancePath>
+<Position>0 0 0.099999999999999978</Position>
+<Axis>0 0 -0.99999999999999989</Axis>
+</ConstraintGeometry>
+<ConstraintGeometry geomType="cylinder">
+<InstancePath>
+<Uid>Part1-1</Uid>
+</InstancePath>
+<Position>0 -0.009999999999999995 0.011000000000000001</Position>
+<Axis>0 -1 -1.7347234759768057e-15</Axis>
+</ConstraintGeometry>
+</Concentric>
+<Coincident name="Coincident61">
+<ConstraintGeometry geomType="plane">
+<InstancePath>
+<Uid>L1-2</Uid>
+</InstancePath>
+<Position>0 0 0.10000000000000001</Position>
+<Axis>0 0 1</Axis>
+</ConstraintGeometry>
+<ConstraintGeometry geomType="plane">
+<InstancePath>
+<Uid>Part1-1</Uid>
+</InstancePath>
+<Position>0 0 0</Position>
+<Axis>0 0 -1</Axis>
+</ConstraintGeometry>
+</Coincident>
+<Concentric name="Concentric5">
+<ConstraintGeometry geomType="cylinder">
+<InstancePath>
+<Uid>L1-2</Uid>
+</InstancePath>
+<Position>0 0 0.10000000000000001</Position>
+<Axis>0 0 -1</Axis>
+</ConstraintGeometry>
+<ConstraintGeometry geomType="cylinder">
+<InstancePath>
+<Uid>Part1-1</Uid>
+</InstancePath>
+<Position>0 0 0</Position>
+<Axis>0 0 1</Axis>
+</ConstraintGeometry>
+</Concentric>
+</Constraints>
+</RootAssembly>
+<Assemblies>
+</Assemblies>
+<Parts>
+<Part name="L0" uid="L0*:*Default" version="106">
+<ModelUnits mass="kilogram" length="millimeter"/>
+<PartFile name="L0.SLDPRT" type="SolidWorks Part"/>
+<MassProperties>
+<Mass>0.00785398163397448</Mass>
+<CenterOfMass>0 0 0.05000000000000001</CenterOfMass>
+<Inertia>6.594072080191075e-06 6.594072080191075e-06 9.8174770424680989e-08 0 0 0</Inertia>
+</MassProperties>
+<GeometryFile name="L0_Default_sldprt.STEP" type="STEP"/>
+<VisualProperties>
+<Ambient r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Diffuse r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Specular r="0.396078431372549" g="0.40980392156862744" b="0.46666666666666667" a="1"/>
+<Emissive r="0" g="0" b="0" a="1"/>
+<Shininess>0.3125</Shininess>
+</VisualProperties>
+</Part>
+<Part name="Part1" uid="Part1*:*Default" version="112">
+<ModelUnits mass="kilogram" length="millimeter"/>
+<PartFile name="Part1.SLDPRT" type="SolidWorks Part"/>
+<MassProperties>
+<Mass>0.0006119432804388902</Mass>
+<CenterOfMass>0 -0.0029551468956458267 0.0080448531043541792</CenterOfMass>
+<Inertia>2.6364327537495873e-08 2.2514298795441012e-08 2.2514298795441019e-08 5.5325007135756918e-09 0 0</Inertia>
+</MassProperties>
+<GeometryFile name="Part1_Default_sldprt.STEP" type="STEP"/>
+<VisualProperties>
+<Ambient r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Diffuse r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Specular r="0.396078431372549" g="0.40980392156862744" b="0.46666666666666667" a="1"/>
+<Emissive r="0" g="0" b="0" a="1"/>
+<Shininess>0.3125</Shininess>
+</VisualProperties>
+</Part>
+<Part name="ga25-370_gear_motor" uid="ga25-370_gear_motor*:*Default" version="137">
+<ModelUnits mass="kilogram" length="millimeter"/>
+<PartFile name="ga25-370_gear_motor.SLDPRT" type="SolidWorks Part"/>
+<MassProperties>
+<Mass>0.025032593913379482</Mass>
+<CenterOfMass>4.9205563456124939e-05 0.025822816552364375 1.661220978328634e-08</CenterOfMass>
+<Inertia>6.7467048132619294e-06 1.8788471072489138e-06 6.760322130671343e-06 -1.0235102218717535e-11 3.2250961181678761e-12 -3.2779682743321073e-08</Inertia>
+</MassProperties>
+<GeometryFile name="ga25-370_gear_motor_Default_sldprt.STEP" type="STEP"/>
+<VisualProperties>
+<Ambient r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Diffuse r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Specular r="0.396078431372549" g="0.40980392156862744" b="0.46666666666666667" a="1"/>
+<Emissive r="0" g="0" b="0" a="1"/>
+<Shininess>0.3125</Shininess>
+</VisualProperties>
+</Part>
+<Part name="motor shaft" uid="motor shaft*:*Default" version="112">
+<ModelUnits mass="kilogram" length="millimeter"/>
+<PartFile name="motor shaft.SLDPRT" type="SolidWorks Part"/>
+<MassProperties>
+<Mass>0.00012825721817042276</Mass>
+<CenterOfMass>-0.00013236607255451527 0 0.0054999999999999997</CenterOfMass>
+<Inertia>1.4278838404810717e-09 1.4001713179729166e-09 2.415345920171304e-10 0 0 0</Inertia>
+</MassProperties>
+<GeometryFile name="motor shaft_Default_sldprt.STEP" type="STEP"/>
+<VisualProperties>
+<Ambient r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Diffuse r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Specular r="0.396078431372549" g="0.40980392156862744" b="0.46666666666666667" a="1"/>
+<Emissive r="0" g="0" b="0" a="1"/>
+<Shininess>0.3125</Shininess>
+</VisualProperties>
+</Part>
+</Parts>
+</SimscapeMultibodyImportXML>

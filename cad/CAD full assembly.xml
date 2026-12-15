@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<SimscapeMultibodyImportXML version="2.0" xmlns="urn:mathworks:SimscapeMultibody:import" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<Created by="" on="11/22/26||21:56:31" using="Simscape Multibody Link Version 7.4" from="SolidWorks 33.1.2"/>
+<ModelUnits mass="kilogram" length="millimeter"/>
+<DataUnits mass="kilogram" length="meter"/>
+<RootAssembly name="CAD full assembly" uid="CAD full assembly" version="1235">
+<AssemblyFile name="CAD full assembly.SLDASM" type="SolidWorks Assembly"/>
+<InstanceTree>
+<Instance name="ga25-370_gear_motor-2" uid="ga25-370_gear_motor-2" grounded="true" entityUid="ga25-370_gear_motor*:*Default">
+<Transform>
+<Rotation>1.04744440165294e-14 1.04744440165294e-14 1 -1 0 1.04744440165294e-14 0 -1 1.04744440165294e-14</Rotation>
+<Translation>0.035845315492481149 -0.026903106826520695 -0.012219490249581074</Translation>
+</Transform>
+</Instance>
+<Instance name="Assem4^CAD full assembly-1" uid="Assem4^CAD full assembly-1" entityUid="Assem4^CAD full assembly" rigid="true">
+<Transform>
+<Rotation>0.2847351649849722 0.40965592062059769 -0.86666482132452516 -0.82113334939288929 0.57073638618438827 -9.936496070395151e-15 0.49463714815589399 0.71164738753520018 0.49889085728095761</Rotation>
+<Translation>0.070269614220084237 0.01788525911116641 0.020848369054964913</Translation>
+</Transform>
+<Instance name="Allen key-1" uid="Allen key-1" entityUid="Allen key*:*Default">
+<Transform>
+<Rotation>-0.28473516498497142 0.8211333493928884 0.49463714815589549 -0.40965592062059814 -0.57073638618438916 0.71164738753519918 0.86666482132452516 8.2572757416223862e-15 0.4988908572809575</Rotation>
+<Translation>-0.050346459220305451 -0.040876178901605012 0.0038581497407513682</Translation>
+</Transform>
+</Instance>
+<Instance name="Rigid_coupler-1" uid="Rigid_coupler-1" entityUid="Rigid_coupler*:*Default">
+<Transform>
+<Rotation>-0.82113334939288862 0.49390646030568808 -0.28600075346600412 0.57073638618438927 0.71059612783574078 -0.41147675583200966 -8.9259685700728147e-15 -0.50110832319285747 -0.86538456678337095</Rotation>
+<Translation>0.017123475126322667 -0.013890317221516783 0.038780509750418732</Translation>
+</Transform>
+</Instance>
+</Instance>
+<Instance name="Assem3^CAD full assembly-1" uid="Assem3^CAD full assembly-1" entityUid="Assem3^CAD full assembly" rigid="true">
+<Transform>
+<Rotation>0.57073638618438938 0.82113334939288873 -3.9053836418511289e-15 -0.82113334939288873 0.57073638618438938 -1.0255932357536462e-14 -6.192543541477077e-15 9.0602745211893174e-15 1</Rotation>
+<Translation>0.037478127884198673 0.017885259111166098 0</Translation>
+</Transform>
+<Instance name="motor shaft-1" uid="motor shaft-1" entityUid="motor shaft*:*Default">
+<Transform>
+<Rotation>-0.82113334939289007 -0.57073638618438727 -1.0450528577360476e-14 0.57073638618438727 -0.82113334939289007 -1.2010682576766981e-16 -8.5127281979594039e-15 -6.0631206340869382e-15 1</Rotation>
+<Translation>0.035845315492481225 -0.026903106826520692 -0.0092194902495810749</Translation>
+</Transform>
+</Instance>
+<Instance name="encoder holder-1" uid="encoder holder-1" entityUid="encoder holder*:*Default">
+<Transform>
+<Rotation>-0.57073638618438927 -1.0640568404374776e-14 -0.82113334939288862 -0.82113334939288862 -1.2715296580327491e-16 0.57073638618438927 -6.1773690987559354e-15 1 -8.6647547491332156e-15</Rotation>
+<Translation>0.019422648504622553 -0.015488379102832774 0.038780509750418649</Translation>
+</Transform>
+</Instance>
+<Instance name="E50S8-8000-6-L-5_E50S8-8000-3-V-5_E50S8-8000-3-V-24_(338)-1" uid="E50S8-8000-6-L-5_E50S8-8000-3-V-5_E50S8-8000-3-V-24_(338)-1" entityUid="E50S8-8000-6-L-5_E50S8-8000-3-V-5_E50S8-8000-3-V-24_(338)*:*Default">
+<Transform>
+<Rotation>0.82113334939288918 0.49427220929980259 -0.28536819309220079 -0.57073638618438849 0.7111223404688477 -0.41056667469644059 8.8446243502710374e-15 0.50000000000000044 0.86602540378443837</Rotation>
+<Translation>0.016959248456444032 -0.013776169944279416 0.038780509750418662</Translation>
+</Transform>
+</Instance>
+<Instance name="Hexagonal Brass Shaft Coupling Motor Transmission Connector v2-1" uid="Hexagonal Brass Shaft Coupling Motor Transmission Connector v2-1" entityUid="Hexagonal Brass Shaft Coupling Motor Transmission Connector v2*:*Default">
+<Transform>
+<Rotation>0.82113334939288907 0.5707363861843886 -1.0426613138191641e-14 -0.5707363861843886 0.82113334939288907 -2.4021365153535855e-16 8.4245410975977576e-15 6.1480949428892898e-15 1</Rotation>
+<Translation>0.03584531549248101 -0.026903106826520667 -0.0082194902495810688</Translation>
+</Transform>
+</Instance>
+</Instance>
+</InstanceTree>
+<Constraints>
+<Concentric name="Concentric28">
+<ConstraintGeometry geomType="cylinder">
+<InstancePath>
+<Uid>ga25-370_gear_motor-2</Uid>
+</InstancePath>
+<Position>0 0 0</Position>
+<Axis>0 -1 0</Axis>
+</ConstraintGeometry>
+<ConstraintGeometry geomType="cylinder">
+<InstancePath>
+<Uid>Assem3^CAD full assembly-1</Uid>
+<Uid>motor shaft-1</Uid>
+</InstancePath>
+<Position>0 0 0.010999999999999999</Position>
+<Axis>0 0 -1</Axis>
+</ConstraintGeometry>
+</Concentric>
+<Coincident name="Coincident62">
+<ConstraintGeometry geomType="plane">
+<InstancePath>
+<Uid>ga25-370_gear_motor-2</Uid>
+</InstancePath>
+<Position>0 -0.0029999999999999992 0</Position>
+<Axis>0 -1 0</Axis>
+</ConstraintGeometry>
+<ConstraintGeometry geomType="plane">
+<InstancePath>
+<Uid>Assem3^CAD full assembly-1</Uid>
+<Uid>motor shaft-1</Uid>
+</InstancePath>
+<Position>0 0 0</Position>
+<Axis>0 0 -1</Axis>
+</ConstraintGeometry>
+</Coincident>
+<Concentric name="Concentric29">
+<ConstraintGeometry geomType="cylinder">
+<InstancePath>
+<Uid>Assem4^CAD full assembly-1</Uid>
+<Uid>Rigid_coupler-1</Uid>
+</InstancePath>
+<Position>0.025000000000000001 0 0</Position>
+<Axis>-1 0 0</Axis>
+</ConstraintGeometry>
+<ConstraintGeometry geomType="cylinder">
+<InstancePath>
+<Uid>Assem3^CAD full assembly-1</Uid>
+<Uid>encoder holder-1</Uid>
+</InstancePath>
+<Position>0 0 0</Position>
+<Axis>0 0 1.0000000000000002</Axis>
+</ConstraintGeometry>
+</Concentric>
+<Coincident name="Coincident64">
+<ConstraintGeometry geomType="plane">
+<InstancePath>
+<Uid>Assem3^CAD full assembly-1</Uid>
+<Uid>E50S8-8000-6-L-5_E50S8-8000-3-V-5_E50S8-8000-3-V-24_(338)-1</Uid>
+</InstancePath>
+<Position>0.00020000000000000313 -0.0048000000000000126 0.0010499999999999989</Position>
+<Axis>-1 0 0</Axis>
+</ConstraintGeometry>
+<ConstraintGeometry geomType="plane">
+<InstancePath>
+<Uid>Assem4^CAD full assembly-1</Uid>
+<Uid>Rigid_coupler-1</Uid>
+</InstancePath>
+<Position>0 0 0</Position>
+<Axis>-1 0 0</Axis>
+</ConstraintGeometry>
+</Coincident>
+</Constraints>
+</RootAssembly>
+<Assemblies>
+<Assembly name="Assem4^CAD full assembly" uid="Assem4^CAD full assembly" version="103">
+<ModelUnits mass="kilogram" length="millimeter"/>
+<AssemblyFile name="CAD full assembly.sldasm" type="SolidWorks Assembly"/>
+</Assembly>
+<Assembly name="Assem3^CAD full assembly" uid="Assem3^CAD full assembly" version="103">
+<ModelUnits mass="kilogram" length="millimeter"/>
+<AssemblyFile name="CAD full assembly.sldasm" type="SolidWorks Assembly"/>
+</Assembly>
+</Assemblies>
+<Parts>
+<Part name="Allen key" uid="Allen key*:*Default" version="117">
+<ModelUnits mass="kilogram" length="millimeter"/>
+<PartFile name="Allen key.SLDPRT" type="SolidWorks Part"/>
+<MassProperties>
+<Mass>0.0099527869268965421</Mass>
+<CenterOfMass>0 0.0033502461120043076 0.043735656393610149</CenterOfMass>
+<Inertia>5.788081114767984e-06 5.3470024369551522e-06 4.6319598210826193e-07 -8.7551944732322571e-07 0 0</Inertia>
+</MassProperties>
+<GeometryFile name="Allen key_Default_sldprt.STEP" type="STEP"/>
+<VisualProperties>
+<Ambient r="1" g="0.94901960784313721" b="0.90980392156862744" a="1"/>
+<Diffuse r="1" g="0.94901960784313721" b="0.90980392156862744" a="1"/>
+<Specular r="0.5" g="0.47450980392156861" b="0.45490196078431372" a="1"/>
+<Emissive r="0" g="0" b="0" a="1"/>
+<Shininess>0.3125</Shininess>
+</VisualProperties>
+</Part>
+<Part name="E50S8-8000-6-L-5_E50S8-8000-3-V-5_E50S8-8000-3-V-24_(338)" uid="E50S8-8000-6-L-5_E50S8-8000-3-V-5_E50S8-8000-3-V-24_(338)*:*Default" version="124">
+<ModelUnits mass="kilogram" length="millimeter"/>
+<PartFile name="E50S8-8000-6-L-5_E50S8-8000-3-V-5_E50S8-8000-3-V-24_(338).SLDPRT" type="SolidWorks Part"/>
+<MassProperties>
+<Mass>0.17999999999999999</Mass>
+<CenterOfMass>0.024817222186372011 7.5364033078206353e-08 -1.991411927045631e-05</CenterOfMass>
+<Inertia>5.1787961756224977e-05 6.1087408498039831e-05 6.1023922105670752e-05 -9.735782661967756e-12 -2.9403085801446843e-09 3.4023951422762472e-10</Inertia>
+</MassProperties>
+<GeometryFile name="E50S8-8000-6-L-5_E50S8-8000-3-V-5_E50S8-8000-3-V-24_(338)_Default_sldprt.STEP" type="STEP"/>
+<VisualProperties>
+<Ambient r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Diffuse r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Specular r="0.396078431372549" g="0.40980392156862744" b="0.46666666666666667" a="1"/>
+<Emissive r="0" g="0" b="0" a="1"/>
+<Shininess>0.3125</Shininess>
+</VisualProperties>
+</Part>
+<Part name="Hexagonal Brass Shaft Coupling Motor Transmission Connector v2" uid="Hexagonal Brass Shaft Coupling Motor Transmission Connector v2*:*Default" version="164">
+<ModelUnits mass="kilogram" length="millimeter"/>
+<PartFile name="Hexagonal Brass Shaft Coupling Motor Transmission Connector v2.SLDPRT" type="SolidWorks Part"/>
+<MassProperties>
+<Mass>0.014653969549906897</Mass>
+<CenterOfMass>-5.0662490023121536e-08 2.837719705791014e-07 0.0095559714049656217</CenterOfMass>
+<Inertia>5.5332246642311014e-07 5.4254426002950674e-07 2.821071385008028e-07 -9.0792937083714655e-12 1.0844324947382523e-11 -6.0778987714221315e-12</Inertia>
+</MassProperties>
+<GeometryFile name="Hexagonal Brass Shaft Coupling Motor Transmission Connector v2_Default_sldprt.STEP" type="STEP"/>
+<VisualProperties>
+<Ambient r="0.82745098039215681" g="0.66666666666666663" b="0.12941176470588234" a="1"/>
+<Diffuse r="0.82745098039215681" g="0.66666666666666663" b="0.12941176470588234" a="1"/>
+<Specular r="0.5792156862745097" g="0.46666666666666662" b="0.090588235294117636" a="1"/>
+<Emissive r="0" g="0" b="0" a="1"/>
+<Shininess>0.3125</Shininess>
+</VisualProperties>
+</Part>
+<Part name="Rigid_coupler" uid="Rigid_coupler*:*Default" version="155">
+<ModelUnits mass="kilogram" length="millimeter"/>
+<PartFile name="Rigid_coupler.SLDPRT" type="SolidWorks Part"/>
+<MassProperties>
+<Mass>0.0086592992197475054</Mass>
+<CenterOfMass>0.012793154317637247 0 -1.0028452318566434e-09</CenterOfMass>
+<Inertia>2.4711686372284908e-07 5.7381913295378098e-07 5.7381916095719229e-07 0 -1.1066074843567129e-13 0</Inertia>
+</MassProperties>
+<GeometryFile name="Rigid_coupler_Default_sldprt.STEP" type="STEP"/>
+<VisualProperties>
+<Ambient r="0" g="0" b="1" a="1"/>
+<Diffuse r="0" g="0" b="1" a="1"/>
+<Specular r="0" g="0" b="0.5" a="1"/>
+<Emissive r="0" g="0" b="0" a="1"/>
+<Shininess>0.3125</Shininess>
+</VisualProperties>
+</Part>
+<Part name="encoder holder" uid="encoder holder*:*Default" version="115">
+<ModelUnits mass="kilogram" length="millimeter"/>
+<PartFile name="encoder holder.SLDPRT" type="SolidWorks Part"/>
+<MassProperties>
+<Mass>0.028000000000000001</Mass>
+<CenterOfMass>-5.3920157668262206e-09 -0.015007365789077493 -0.012757865100837321</CenterOfMass>
+<Inertia>1.2802883422576575e-05 1.1057459727928881e-05 1.6642001817180461e-05 -3.0431722441071167e-06 -7.3117157854607969e-12 -1.3060358326447634e-12</Inertia>
+</MassProperties>
+<GeometryFile name="encoder holder_Default_sldprt.STEP" type="STEP"/>
+<VisualProperties>
+<Ambient r="0.74901960784313726" g="0.74901960784313726" b="0.74901960784313726" a="1"/>
+<Diffuse r="0.74901960784313726" g="0.74901960784313726" b="0.74901960784313726" a="1"/>
+<Specular r="0.37450980392156863" g="0.37450980392156863" b="0.37450980392156863" a="1"/>
+<Emissive r="0" g="0" b="0" a="1"/>
+<Shininess>0.3125</Shininess>
+</VisualProperties>
+</Part>
+<Part name="ga25-370_gear_motor" uid="ga25-370_gear_motor*:*Default" version="137">
+<ModelUnits mass="kilogram" length="millimeter"/>
+<PartFile name="ga25-370_gear_motor.SLDPRT" type="SolidWorks Part"/>
+<MassProperties>
+<Mass>0.025032593913379482</Mass>
+<CenterOfMass>4.9205563456124939e-05 0.025822816552364375 1.6612209783287114e-08</CenterOfMass>
+<Inertia>6.7467048132619285e-06 1.8788471072489138e-06 6.7603221306713438e-06 -1.0235102218718058e-11 3.2250961181677667e-12 -3.2779682743321086e-08</Inertia>
+</MassProperties>
+<GeometryFile name="ga25-370_gear_motor_Default_sldprt.STEP" type="STEP"/>
+<VisualProperties>
+<Ambient r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Diffuse r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Specular r="0.396078431372549" g="0.40980392156862744" b="0.46666666666666667" a="1"/>
+<Emissive r="0" g="0" b="0" a="1"/>
+<Shininess>0.3125</Shininess>
+</VisualProperties>
+</Part>
+<Part name="motor shaft" uid="motor shaft*:*Default" version="112">
+<ModelUnits mass="kilogram" length="millimeter"/>
+<PartFile name="motor shaft.SLDPRT" type="SolidWorks Part"/>
+<MassProperties>
+<Mass>0.00012825721817042276</Mass>
+<CenterOfMass>-0.00013236607255451527 0 0.0054999999999999997</CenterOfMass>
+<Inertia>1.4278838404810717e-09 1.4001713179729166e-09 2.415345920171304e-10 0 0 0</Inertia>
+</MassProperties>
+<GeometryFile name="motor shaft_Default_sldprt.STEP" type="STEP"/>
+<VisualProperties>
+<Ambient r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Diffuse r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Specular r="0.396078431372549" g="0.40980392156862744" b="0.46666666666666667" a="1"/>
+<Emissive r="0" g="0" b="0" a="1"/>
+<Shininess>0.3125</Shininess>
+</VisualProperties>
+</Part>
+</Parts>
+</SimscapeMultibodyImportXML>
