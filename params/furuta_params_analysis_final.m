@@ -113,5 +113,15 @@ fc_vel     = 30;                        % velocity low-pass cut-off (Hz)
 a_vel      = exp(-2*pi*fc_vel*Ts_hw);   % 1st-order filter pole for d/dt of encoders
 V_dz       = 1.5;                       % motor dead zone (V)  <-- MEASURE on your rig
 th1_offset = 0;                         % pendulum encoder zero trim (rad) <-- MEASURE
-th0_limit  = deg2rad(160);              % arm soft limit: motor off beyond this (rad)
+th0_limit  = deg2rad(240);              % arm soft limit -> latched Safe_Stop (rad).
+                                        % Swing-up needs up to ~205 deg of arm travel:
+                                        % cables / end-stops must allow +/-240 deg.
 hw_enable  = 1;                         % 0 = motor disabled (safe), 1 = run
+
+% Hardware-only controller settings (the simulation models do not use these)
+stab_mode  = 1;                         % stabilizer used on the ESP32: 1 LQR, 2 PP, 3 PID
+V_swing    = 8;                         % swing-up voltage limit (V) - spares gearbox & cables
+k_arm_sw   = [2 0];                     % arm-centering during swing-up [V/rad, V.s/rad]
+                                        % (any arm DAMPING kills the energy pumping - keep 0)
+p_pp_hw   = [-6+4j, -6-4j, -15, -20];  % faster poles -> usable voltage-domain PP gains
+K_pp_hw    = place(A, B, p_pp_hw);
