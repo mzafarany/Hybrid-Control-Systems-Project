@@ -128,10 +128,10 @@ The filter alone halves the voltage noise but adds lag, so it has to be paired w
 
 ### 3.1 Measurements and checks (in this order)
 1. **Signs.** With `hw_enable = 0`, rotate the arm by hand: θ0 must increase in the direction a **positive** voltage turns it. (Apply +2 V open loop to check which way that is.) Then tip the pendulum toward +θ0 and compare the sign of θ1 with the simulation. If anything is reversed, swap the encoder A/B pins or put a −1 gain in the block, never in the gains.
-2. **Dead zone `V_dz`.** Ramp the voltage up slowly from 0 in each direction and note the voltage where the arm first moves. Average the two directions.
+2. **Dead zone `V_dz`.** Ramp the voltage up slowly from 0 in each direction and note the voltage where the arm first moves. Average the two directions. `hardware/rig_identification/rig_identification.ino` (send `d`) does this through the real driver, on the HIL model's pins, and prints a suggested `V_dz`.
 3. **Pendulum zero `th1_offset`.** Hold the pendulum exactly upright (use a square or spirit level) and read `theta1_wrapped`. That reading is `th1_offset`. Also power up with the pendulum hanging still, every time.
 4. **Motor constants.** Re-identify Kt, Kb, Rm and the inertia with a voltage step test: measure arm speed and current, then fit. Remember the driver voltage drop: measure the actual voltage across the motor at PWM 255.
-5. **Pendulum friction `b1`.** Free-decay test: let it swing from the bottom, log θ1, fit the decay, then compare with the simulation.
+5. **Pendulum friction `b1`.** Free-decay test: let it swing from the bottom, log θ1, fit the decay, then compare with the simulation. `analysis/fit_free_decay.m` captures the run from the same sketch (`fit_free_decay('COM4')`) or takes a CSV / Data Inspector export, and fits viscous `b1` and Coulomb friction from the energy lost per half-swing. Tested on simulated decays: period within 0.6 %, friction within about 10 %.
 6. Put the measured values in section 8 of `furuta_params_analysis_final.m` and in `hw_cfg` in `analysis/hardware_hybrid_study.m`. Re-run `hardware_hybrid_study` and `hardware/test_controller_harness`, then **Build, Deploy & Start** `Furuta_Pendulum_Control_fixed.slx`.
 7. First runs, in order:
    - `stab_mode = 1` (LQR), pendulum held near upright by hand, so you test balancing alone.

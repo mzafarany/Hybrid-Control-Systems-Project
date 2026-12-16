@@ -17,7 +17,10 @@ hardware/
   apply_hardware_fixes.m             regenerates the fixed model from the original
   test_controller_harness.m          desktop test of the fixed controller (run before deploying)
   encoder_test/encoder_test.ino      Arduino IDE encoder check sketch
+  rig_identification/rig_identification.ino
+                                     dead-zone test (d), free-decay log (f), angles (z); same pins as the HIL model
 analysis/
+  fit_free_decay.m                   pendulum friction (b1, Coulomb) + swing period from a free-decay run
   hardware_gap_study.m               upright balance: each hardware effect, each fix
   hardware_hybrid_study.m            swing-up + catch + balance, original vs fixed hardware logic
 docs/
@@ -35,6 +38,9 @@ Simulink build/cache files go to `work/` (safe to delete).
 ## Hardware run with the live dashboard (External mode)
 
 1. Measure `V_dz` and `th1_offset` (docs §3.1) and set them in section 8 of `params/furuta_params_analysis_final.m`.
+   For `V_dz`: upload `hardware/rig_identification` from the Arduino IDE (board "DOIT ESP32 DEVKIT V1"),
+   open the Serial Monitor at 115200 baud and send `d`. For pendulum friction: close the Serial Monitor and run
+   `fit_free_decay('COM4')` in MATLAB (or send `f` and fit a saved CSV). Re-flash the Simulink model afterwards.
 2. In MATLAB: `setup_project`, then `test_controller_harness` (desktop check, no board needed).
 3. Plug the ESP32 in over USB. In Device Manager, check its COM port. The model uses **COM4**: if yours is different, change it in
    *Model Settings > Hardware Implementation > Target hardware resources > External mode*
