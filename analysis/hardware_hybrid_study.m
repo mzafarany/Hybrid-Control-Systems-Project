@@ -71,15 +71,18 @@ c.K = {p.K_lqr, p.K_pp, p.K_pid};
 switch kind
     case 'original'          % what Furuta_Pendulum_Control.slx does today
         c.name = 'ORIGINAL - LQR (as deployed)';
-        c.stab_mode = 1; c.capture_ref = false; c.fc = 0; c.dz_comp = 0;
+        c.Ts = 0.005; c.delay_steps = 1;
+        c.stab_mode = 1; c.capture_ref = false; c.fc = 0; c.dz_comp = 0; c.dz_eps = 0.25;
         c.V_swing = p.V_max; c.k_swing = p.k_swing; c.k_arm_sw = [0 0];
-        c.th0_limit = inf; c.off_used = 0;
+        c.th0_limit = inf; c.w0_catch_lim = inf; c.off_used = 0;
     case 'fixed'             % Furuta_Pendulum_Control_fixed.slx
         c.name = 'FIXED';
-        c.stab_mode = p.stab_mode; c.capture_ref = true; c.fc = p.fc_vel; c.dz_comp = p.V_dz;
+        c.Ts = p.Ts_hw; c.delay_steps = 1;
+        c.stab_mode = p.stab_mode; c.capture_ref = true; c.fc = p.fc_vel;
+        c.dz_comp = p.V_dz_scale * p.V_dz; c.dz_eps = p.V_dz_eps;
         c.V_swing = p.V_swing; c.k_swing = p.k_swing; c.k_arm_sw = p.k_arm_sw;
-        c.th0_limit = p.th0_limit; c.off_used = c.off;                % offset calibrated
-        c.K = {p.K_lqr, p.K_pp_hw, p.K_pid};
+        c.th0_limit = p.th0_limit; c.w0_catch_lim = 8.0; c.off_used = c.off; % offset calibrated
+        c.K = {p.K_lqr_hw, p.K_pp_hw, p.K_pid_hw};
 end
 end
 
@@ -87,13 +90,14 @@ end
 function r = run_hybrid(c, p)
 P = struct('M11',p.M11,'M22',p.M22,'M12',p.M12,'Js',p.M22 - p.Lzz_SW*p.k,'mgl',p.m1*p.g*p.l1, ...
            'b0',p.b0_eff,'b1',p.b1,'Kv',p.Kt/p.Rm);
-Ts = p.Ts_hw; dt = 2.5e-4; every = round(Ts/dt);
+Ts = c.Ts; dt = 2.5e-4; every = round(Ts/dt);
 t = (0:dt:c.T).'; n = numel(t);
 x = [0; pi; 0; 0];                                  % hanging, at rest
 a = 0; if c.fc > 0, a = exp(-2*pi*c.fc*Ts); end
 q0 = 2*pi/896; q1 = 2*pi/2400;
 X = zeros(n,4); V = zeros(n,1); MD = zeros(n,1); TW = zeros(n,1);
-mode = 4; prev = []; vf = [0 0]; Vk = 0; th0_ref = 0; integ = 0; tw = 0;
+mode = 4; prev = []; vf = [0 0]; Vk = 0; u_buf = zeros(1, c.delay_steps + 1);
+th0_ref = 0; integ = 0; tw = 0;
 falls = 0; t_catch = NaN; safe = false;
 for i = 1:n
     if mod(i-1, every) == 0
@@ -108,7 +112,7 @@ for i = 1:n
         if abs(th0m) > c.th0_limit, safe = true; end
         if safe
             mode = 5;
-        elseif mode == 4 && abs(th1w) < 0.25 && abs(w(2)) < 3.0
+        elseif mode == 4 && abs(th1w) < 0.25 && abs(w(2)) < 3.0 && abs(w(1)) < c.w0_catch_lim
             mode = c.stab_mode; th0_ref = 0;
             if c.capture_ref, th0_ref = th0m; end                  % bumpless capture
             integ = 0; if isnan(t_catch), t_catch = t(i); end
@@ -121,7 +125,7 @@ for i = 1:n
             case {1, 2}
                 u = -c.K{mode} * xe;
             case 3
-                integ = integ + Ts*xe(1);
+                integ = min(max(integ + Ts*xe(1), -1.5), 1.5);
                 u = -c.K{3} * [xe; integ];
             case 4
                 E = 0.5*p.M22*w(2)^2 + p.m1*p.g*p.l1*(cos(th1w) - 1);
@@ -131,9 +135,11 @@ for i = 1:n
             otherwise
                 u = 0;
         end
-        if c.dz_comp > 0 && mode ~= 5, u = u + c.dz_comp*tanh(u/0.25); end
+        if c.dz_comp > 0 && mode ~= 5, u = u + c.dz_comp*tanh(u/c.dz_eps); end
         u = min(max(u, -p.V_max), p.V_max);
-        Vk = sign(u)*round(abs(u)/p.V_max*255)*p.V_max/255;
+        u = sign(u)*round(abs(u)/p.V_max*255)*p.V_max/255;
+        u_buf = [u_buf(2:end), u];
+        Vk = u_buf(1);
         tw = th1w;
     end
     X(i,:) = x.'; V(i) = Vk; MD(i) = mode; TW(i) = tw;
@@ -148,7 +154,7 @@ r.t_catch = t_catch; r.falls = falls;
 r.up_end  = all(MD(last) <= 3) && all(abs(tw_true(last)) < deg2rad(15));
 r.max_th0 = rad2deg(max(abs(X(:,1))));
 r.rms_th1 = rad2deg(sqrt(mean(tw_true(last).^2)));
-Vs = V(1:every:end); r.chatter = sqrt(mean(diff(Vs(end-999:end)).^2));
+Vs = V(1:every:end); ts_v = t(1:every:end); r.chatter = sqrt(mean(diff(Vs(ts_v > c.T - 5)).^2));
 end
 
 function dx = rhs(x, V, P, Vdz, tc1)

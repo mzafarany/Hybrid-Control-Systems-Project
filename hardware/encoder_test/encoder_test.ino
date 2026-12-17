@@ -1,13 +1,13 @@
 // =========================================================================
 // ESP32 Dual Quadrature Encoder Test (4x Decoding) - Right-Side Pinout
 // Motor Encoder (theta0):    Ch A = GPIO 19, Ch B = GPIO 18  (224 PPR)
-// Pendulum Encoder (theta1): Ch A = GPIO 17 (TX2), Ch B = GPIO 16 (RX2) (600 PPR)
+// Pendulum Encoder (theta1): Ch A = GPIO 16 (RX2), Ch B = GPIO 17 (TX2) (600 PPR; matches HIL model)
 // =========================================================================
 
 #define MOTOR_ENC_A 19
 #define MOTOR_ENC_B 18
-#define PEND_ENC_A  17   // TX2
-#define PEND_ENC_B  16   // RX2
+#define PEND_ENC_A  16   // RX2 (matches hardware/Furuta_Pendulum_Control*.slx and rig_identification.ino)
+#define PEND_ENC_B  17   // TX2
 
 const float PPR_MOTOR = 224.0;
 const float PPR_PEND  = 600.0;

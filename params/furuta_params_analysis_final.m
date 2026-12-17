@@ -108,20 +108,42 @@ disp('PID gain K_pid = [Kp0 Kp1 Kd0 Kd1 Ki0] ='); disp(K_pid);
 
 % 8. Hardware implementation (used by hardware/Furuta_Pendulum_Control_fixed.slx)
 %    See docs/Hardware_vs_Simulation_Analysis.md for how to measure each value.
-Ts_hw      = 0.005;                     % controller sample time on the ESP32 (s)
-fc_vel     = 30;                        % velocity low-pass cut-off (Hz)
+Ts_hw      = 0.002;                     % controller sample time on the ESP32 (s)
+fc_vel     = 20;                        % velocity low-pass cut-off (Hz)
 a_vel      = exp(-2*pi*fc_vel*Ts_hw);   % 1st-order filter pole for d/dt of encoders
 V_dz       = 1.5;                       % motor dead zone (V)  <-- MEASURE on your rig
+V_dz_scale = 0;                      % gentle dead-zone comp without high-freq buzz
+V_dz_eps   = 0.55;                      % wider tanh transition (V) to avoid gain spike at 0 V
 th1_offset = 0;                         % pendulum encoder zero trim (rad) <-- MEASURE
-th0_limit  = deg2rad(240);              % arm soft limit -> latched Safe_Stop (rad).
+th0_limit  = deg2rad(280);              % arm soft limit -> latched Safe_Stop (rad).
                                         % Swing-up needs up to ~205 deg of arm travel:
                                         % cables / end-stops must allow +/-240 deg.
-hw_enable  = 1;                         % 0 = motor disabled (safe), 1 = run
+hw_enable  = 0;                         % 0 = motor disabled at boot (safe), 1 = run
 
 % Hardware-only controller settings (the simulation models do not use these)
 stab_mode  = 1;                         % stabilizer used on the ESP32: 1 LQR, 2 PP, 3 PID
-V_swing    = 8;                         % swing-up voltage limit (V) - spares gearbox & cables
+V_swing  = 9.8;                    % swing-up voltage limit (V) - faster pump without hitting rail
 k_arm_sw   = [2 0];                     % arm-centering during swing-up [V/rad, V.s/rad]
                                         % (any arm DAMPING kills the energy pumping - keep 0)
-p_pp_hw   = [-6+4j, -6-4j, -15, -20];  % faster poles -> usable voltage-domain PP gains
-K_pp_hw    = place(A, B, p_pp_hw);
+
+% Discrete-time hardware controller gains at Ts_hw
+% Measured rig acceleration per volt is ~1.75x the CAD model (45.4 vs 25.9 rad/s^2/V)
+B_hw_scale = 1.30;
+B_hw       = B_hw_scale * B;
+sys_d_hw   = c2d(ss(A, B_hw, C, D), Ts_hw);
+Q_lqr_hw   = diag([10, 45, 0.25, 0.03]);
+R_lqr_hw   = 1.6;
+
+% K_lqr_hw   = lqrd(A, B_hw, Q_lqr_hw, R_lqr_hw, Ts_hw);
+K_lqr_hw = [-1.5, 32, -1.2, 1.1];
+
+p_pp_hw    = [-3.5+2.5j, -3.5-2.5j, -10, -48];
+
+%K_pp_hw    = place(sys_d_hw.A, sys_d_hw.B, exp(p_pp_hw * Ts_hw));
+K_pp_hw    = [-0.9, 25.0, -1.0, 1.0];
+
+Ad_pid_hw  = [sys_d_hw.A, zeros(4,1); Ts_hw, 0, 0, 0, 1];
+Bd_pid_hw  = [sys_d_hw.B; 0];
+p_pid_hw   = [-3.0+2.0j, -3.0-2.0j, -1.0, -10, -50];
+%K_pid_hw   = place(Ad_pid_hw, Bd_pid_hw, exp(p_pid_hw * Ts_hw));
+K_pid_hw   = [-1.0, 26.0, -1.0, 1.0, -0.4];

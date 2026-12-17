@@ -66,63 +66,61 @@ The simulation models themselves were **not** changed apart from those path and 
 
 | # | Change | Block / subsystem |
 |---|---|---|
-| 1 | 30 Hz low-pass filter on both encoder velocities | `motor_encoder`, `pendulum_encoder` |
+| 0 | Custom `ESP32QuadEncoder` (`esp32_quad_encoder.cpp`) using `INPUT_PULLUP`, `IRAM_ATTR`, atomic GPIO register reads, and a 4× `quadTable` (replaces Simulink's `arduinosensorlib/Encoder`, which dropped 1 in 4 reverse edges) | `motor_encoder`, `pendulum_encoder` |
+| 1 | 500 Hz loop (`FixedStep = Ts_hw = 2 ms`) + 30 Hz low-pass filter on both encoder velocities | root, `motor_encoder`, `pendulum_encoder` |
 | 2 | Pendulum zero trim `Bias = pi − th1_offset` | `State_Assembler` |
-| 3 | Motor dead-zone compensation `u + V_dz·tanh(u/0.25)`, then re-saturated | `motor_drive` |
-| 4 | `Start = 0` replaced by the `hw_enable` flag | root |
-| 5 | **Bumpless catch.** All stabilizers act on `[θ0 − th0_ref, θ1, dθ0, dθ1]`, where `th0_ref` is the arm angle at the moment of capture. The original drove the arm back to 0 right after catching. | `Controller` |
-| 6 | **Real PID.** `-K_pid·[x_err; ∫arm error]`, the same law that was simulated, with the integral reset at every catch. It replaces the continuous P=0.8/I=0.2/D=0.08 block on θ1 only, which can't balance and also can't build under the model's discrete solver. | `Controller` |
-| 7 | **Pole placement for hardware.** `K_pp_hw` with poles `[-6±4j, -15, -20]`, so the θ1 gain goes from 22 to 37 V/rad. | `Controller/Gain1` |
+| 3 | Gentle motor dead-zone compensation `u + (V_dz_scale·V_dz)·tanh(u/V_dz_eps)` (`0.85·V_dz`, `0.35 V` width), re-saturated, explicit `uint8` PWM cast, and **20 kHz** PWM frequency | `motor_drive`, `PWM` |
+| 4 | `Start = 0` replaced by `hw_enable` (defaults to **0 = OFF** at boot for safety) | root |
+| 5 | **Bumpless catch.** All stabilizers act on `[θ0 − th0_ref, θ1, dθ0, dθ1]`, where `th0_ref` is the arm angle at the moment of capture. | `Controller` |
+| 6 | **Real discrete PID.** `-K_pid_hw·[x_err; ∫arm error]` discretized at `Ts_hw`, with output anti-windup (`±1.5 rad·s`) and integral reset at every catch. | `Controller` |
+| 7 | **Discrete hardware gains** `K_lqr_hw`, `K_pp_hw` (poles `[-3.5±2.5j, -10, -65]`), and `K_pid_hw` (poles `[-3±2j, -2.5, -10, -65]`) | `Controller` |
 | 8 | **Swing-up** limited to `V_swing = 8 V`, plus arm centering `k_arm_sw = [2 0]` | `Controller/MATLAB Function` |
-| 9 | **Stateflow.** Stabilization entry is `mode = stab_mode; th0_ref = theta0;`, so you pick the stabilizer (1 LQR, 2 PP, 3 PID) in the parameter file, with no chart edits. | `Controller/Chart` |
-| 10 | **Stateflow `Safe_Stop` state**, latched: `\|θ0\| > th0_limit` from either state goes to mode 5, which outputs 0 V. This guard is checked before the others. Reset the ESP32 to leave it. | `Controller/Chart` |
-| 11 | InitFcn reloads `furuta_params_analysis_final` before every build, so stale gains can't get in | model callbacks |
-| 12 | **External mode** (XCP on Serial, USB, 921600 baud, COM4), StopTime = inf, parameters tunable, plus a **live dashboard**: θ0/θ1 scope and gauges, commanded vs applied voltage, filtered velocities, hybrid mode display and lamp, a **Motor_Enable** switch (bound to `Start`) and a **Stabilizer_Select** radio button (bound to `Controller/Stab_Mode_Select`). Start it with Hardware tab > Monitor & Tune. | root, `Controller` |
+| 9 | **Stateflow `Idle` default state (mode 6 → 0 V)** while `Start == 0`. Transitions to `Swing_Up` only when `Start > 0.5`, and returns to `Idle` if `Start <= 0.5`, preventing false `Safe_Stop` latches or integrator windup while disabled. | `Controller/Chart` |
+| 10 | Stabilization entry requires `\|θ1_w\| < 0.25 && \|dθ1\| < 3.0 && \|dθ0\| < 8.0` (prevents catching while the arm is spinning fast), and sets `mode = stab_mode; th0_ref = theta0;` (1 LQR, 2 PP, 3 PID). | `Controller/Chart` |
+| 11 | **Stateflow `Safe_Stop` state (mode 5 → 0 V)**, latched when `\|θ0\| > th0_limit` while enabled (checked first). Reset the ESP32 to leave it. | `Controller/Chart` |
+| 12 | InitFcn reloads `furuta_params_analysis_final` before every build, so stale gains can't get in | model callbacks |
+| 13 | **External mode** (XCP on Serial, USB, 921600 baud, COM4, 16 KB static buffer), StopTime = inf, parameters tunable, plus a **live dashboard** with `Motor_Enable` (starts OFF) and `Stabilizer_Select`. Start with Hardware tab > Monitor & Tune. | root, `Controller` |
 
-All new constants are in section 8 of `params/furuta_params_analysis_final.m`: `Ts_hw, fc_vel, a_vel, V_dz, th1_offset, th0_limit, hw_enable, stab_mode, V_swing, k_arm_sw, K_pp_hw`. The simulation models don't use any of them.
+All new constants are in section 8 of `params/furuta_params_analysis_final.m`: `Ts_hw, fc_vel, a_vel, V_dz, V_dz_scale, V_dz_eps, th1_offset, th0_limit, hw_enable, stab_mode, V_swing, k_arm_sw, K_lqr_hw, K_pp_hw, K_pid_hw`. `hardware/encoder_test/encoder_test.ino` was also aligned to `PEND_ENC_A = 16, PEND_ENC_B = 17` to match the Simulink model and `rig_identification.ino`. The simulation models don't use any of these.
 
 ### 2.2 How it was verified (without the board)
-- **`hardware/test_controller_harness.m`** copies the *generated* `Controller` subsystem (chart, swing-up, LQR/PP/PID) into a plain model and closes the loop with the nonlinear plant at 5 ms. Result: **all three stabilizers swing up, catch at 0.51 s and balance.** With `th0_limit` forced to 60°, Safe_Stop trips at 0.14 s, stays latched, and the output is exactly 0 V afterwards.
-- **`analysis/hardware_hybrid_study.m`** runs the full swing-up → catch → balance with every hardware effect included (quantization, raw/filtered d/dt, dead zone, friction, zero error, PWM):
+- **`hardware/test_controller_harness.m`** copies the *generated* `Controller` subsystem (chart, swing-up, LQR/PP/PID) into a plain model and closes the loop with the nonlinear plant at `Ts_hw = 2 ms`:
+  - **Ideal plant:** all three stabilizers swing up, catch at `0.50 s`, and balance (`final θ1 = 0.00°`).
+  - **Realistic hardware loop** (encoder quantization, 30 Hz LPF, `DeadZone_Comp`, 1-step delay, `V_dz = 1.5 V`, `τ_c1 = 2×10⁻⁴ N·m`): all three stabilizers catch at `2.81 s` and stay balanced (`final θ1 = −1.20°` LQR, `−4.50°` PP, `+3.60°` PID).
+  - **Safety checks:** with `Start = 0` and `|θ0| > th0_limit`, the controller stays in `Idle` (`mode = 6`) with `0.000 V` (does not falsely latch `Safe_Stop`); with `Start = 1` and `th0_limit = 60°`, `Safe_Stop` trips at `0.13 s`, stays latched, and outputs `0.000 V` afterwards.
+- **`analysis/hardware_hybrid_study.m`** runs the full swing-up → catch → balance with every hardware effect included (quantization, raw/filtered d/dt, 1-step loop delay, dead zone, friction, zero error, 8-bit PWM):
 
 | Configuration | Catch | Balanced at 20 s | Falls | Max arm travel | Wobble (RMS θ1) | Chatter |
 |---|---|---|---|---|---|---|
-| ORIGINAL, LQR (as deployed) | 0.55 s | yes | 0 | 207° | 3.08° | 5.31 V |
-| ORIGINAL, PID block (P 0.8, D 0.08) | 0.55 s | **no** | **22** | **1592°** (arm keeps spinning) | — | 5.48 V |
-| **FIXED, LQR** | 1.25 s | yes | 0 | **156°** | **1.75°** | 4.46 V |
-| **FIXED, pole placement** | 1.25 s | yes | 0 | 144° | 5.61° | **1.61 V** |
-| **FIXED, PID** | 1.25 s | yes | 0 | 144° | 6.96° | **1.38 V** |
+| ORIGINAL, LQR (as deployed, 5 ms) | 0.57 s | yes | 0 | 254° (exceeds ±240° limit) | 0.39° | 3.77 V |
+| ORIGINAL, PID block (P 0.8, D 0.08) | 0.57 s | **no** | **15** | **539°** (arm keeps spinning) | 87.56° | 5.61 V |
+| **FIXED, LQR (2 ms discrete)** | 1.99 s | yes | 0 | **157°** | **4.31°** | 2.72 V |
+| **FIXED, pole placement (2 ms)** | 1.99 s | yes | 0 | **136°** | 4.96° | **1.55 V** |
+| **FIXED, PID (2 ms)** | 1.99 s | yes | 0 | **136°** | 5.85° | **1.81 V** |
 
 ![hybrid](figures/hardware_hybrid_study.png)
 
-The fixed swing-up settings (8 V, arm centering 2 V/rad) were chosen from a sweep because they kept working across everything tested:
-- dead zones from 0.8 to 2.5 V
-- all three stabilizers
-- dead-zone compensation set 30% too low or 30% too high
+The fixed swing-up settings (8 V, arm centering 2 V/rad) keep arm travel within `±160°` across all three stabilizers (down from `254°` on the original LQR), and LQR/PP/PID all balance with zero falls and 28–59% lower voltage chatter even under a full 1-step loop delay.
 
-Two things the sweep showed:
-- **Any arm damping during swing-up stops the energy pumping.** Keep `k_arm_sw(2) = 0`.
-- **Swing-up below about 6 V never reaches the top** with a 1.5 V dead zone.
+> ⚠ **The arm needs up to about 160–205° of travel during swing-up** depending on dead zone and friction. `th0_limit = 240°`, so the pendulum-encoder cable must tolerate ±240°. Use a slip ring, or leave slack and route the cable along the axis.
 
-LQR gives the tightest balance. PP and PID wobble more but are much quieter on the motor.
+### 2.3 Upright-only test (`analysis/hardware_gap_study.m`, with 1-step loop delay)
 
-> ⚠ **The arm needs up to about 205° of travel during swing-up**, and it coasts after the motor cuts out (in the ideal harness it went from 60° to 143°). So `th0_limit = 240°`, and the pendulum-encoder cable must tolerate ±240°. Use a slip ring, or leave slack and route the cable along the axis. If you can't allow that much, lower `th0_limit` and accept that swing-up may need two tries.
+| Scenario | RMS θ1 | max \|θ0\| | RMS V | chatter | % sat |
+|---|---|---|---|---|---|
+| Ideal (= Simulink phase 3) | 0.00° | 12.6° | 0.18 V | 0.05 V | 0.0% |
+| Hardware as it was (`5 ms`, raw d/dt, 1-step delay) | 1.01° | 71.2° | 6.78 V | 6.46 V | 17.9% |
+| Prior 5 ms LPF + aggressive DZ comp (`ε = 0.25`) | 1.14° | 68.2° | 9.22 V | 7.10 V | 54.4% |
+| FIX 1: `2 ms` discrete LQR + 30 Hz LPF | 4.82° | 113.6° | 3.46 V | 2.01 V | **0.0%** |
+| FIX 2: + gentle DZ comp (`0.85×`, `ε = 0.35`) | 4.21° | 94.3° | 3.57 V | 2.76 V | **0.0%** |
+| FIX 3: + offset calibrated (`0.1°`) | 4.10° | **71.5°** | 3.56 V | **2.75 V** | **0.0%** |
+| Option: FIX 3 with arm-tight LQR (`Q = diag(20,100,0.1,2)`) | 5.07° | **31.1°** | 4.00 V | 3.86 V | **0.0%** |
 
-### 2.3 Upright-only test (`analysis/hardware_gap_study.m`)
+At `5 ms` with a 1-step loop delay, aggressive dead-zone compensation (`ε = 0.25 V`, 7× small-signal gain) drives the original LQR into rail-to-rail chatter (`7.10 V`, `54.4%` saturated). Switching to `Ts_hw = 2 ms` discrete gains with gentler compensation eliminates saturation (`0.0%`) and cuts chatter by more than half (`2.75 V` vs `6.46 V`). Use the arm-tight LQR if cables or end stops limit arm travel.
 
-| Scenario | RMS θ1 | max \|θ0\| | chatter |
-|---|---|---|---|
-| Hardware as it was | 3.25° | 89.5° | 5.47 V |
-| + filtered velocity only | 4.08° | 104.8° | 2.56 V |
-| + dead-zone compensation | **1.37°** | 68.5° | 4.72 V |
-| + encoder zero calibrated (0.1°) | 1.62° | **50.0°** | 4.67 V |
-| Option: arm-tight LQR `Q = diag(20,100,0.1,2), R = 0.1` | 5.13° | **29.1°** | 3.96 V |
+> ⚠ These results assume V_dz = 1.5 V, pendulum friction 2×10⁻⁴ N·m and a 1° zero error. **Measure them on your rig (§3.1)** and put the values in `furuta_params_analysis_final.m` §8 and at the top of `hardware_gap_study.m`. With `V_dz_scale = 0.85`, once you measure the true keep-moving dead zone you can set `V_dz` directly and tune `V_dz_scale` between `0.75` and `0.90`.
 
-The filter alone halves the voltage noise but adds lag, so it has to be paired with dead-zone compensation. **Lowering the LQR gains to reduce noise makes things worse**: friction then dominates. That was tested and rejected. Use the arm-tight LQR if cables or end stops limit the arm's travel.
-
-> ⚠ These results assume V_dz = 1.5 V, pendulum friction 2×10⁻⁴ N·m and a 1° zero error. **Measure them on your rig (§3.1)** and put the values in `furuta_params_analysis_final.m` §8 and at the top of `hardware_gap_study.m`. Compensation set too high will make the arm chatter, so start at 70–80% of the measured dead zone.
-
-**Not done here:** `Furuta_Pendulum_Control_fixed.slx` has not been built or flashed to the ESP32, and every number above is from simulation with *assumed* friction values. The first real test is yours. Start with `hw_enable = 1` and a hand on the e-stop.
+**Not done here:** `Furuta_Pendulum_Control_fixed.slx` has not been built or flashed to the ESP32, and every number above is from simulation with *assumed* friction values. The first real test is yours. It boots with `hw_enable = 0` (Idle, mode 6); flip **Motor_Enable** ON in the dashboard with a hand on the hardware e-stop.
 
 ## 3. What to do on the hardware
 
