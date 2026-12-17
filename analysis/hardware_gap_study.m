@@ -27,7 +27,7 @@ P = struct('M11',M11,'M22',M22,'M12',M12,'Js',M22 - J1a_,'mgl',m1*g*l1, ...
 Vdz     = 1.5;        % (ASSUMED) motor+gearbox dead zone [V]  -> Coulomb torque Kv*Vdz
 tau_c1  = 2e-4;       % (ASSUMED) pendulum encoder bearing Coulomb friction [N.m]
 off_deg = 1.0;        % (ASSUMED) pendulum encoder zero error [deg]
-Ts_hw   = 0.005;      % hardware model fixed step [s]
+Ts_orig = 0.005;      % original hardware model fixed step [s]
 cnt0    = 4*224;  cnt1 = 4*600;   % counts / rev
 
 % ---------------- optional "arm-tight" LQR -------------------------------
@@ -38,17 +38,18 @@ cnt0    = 4*224;  cnt1 = 4*600;   % counts / rev
 K_arm = lqrd(A, B, diag([20, 100, 0.1, 2]), 0.1, Ts_hw);
 
 % ---------------- scenarios (cumulative) ---------------------------------
-%  name, Ts, quant, Vdz, tau_c1, offset, velFilt_Hz, dzComp, K
+%  name, Ts, quant, Vdz, tau_c1, offset, velFilt_Hz, dzScale, dzEps, dly, K
 S = {
- 'Ideal (= Simulink phase 3)',                0,     0, 0,   0,      0,       0,  0, K_lqr
- '+ 5 ms sampling',                           Ts_hw, 0, 0,   0,      0,       0,  0, K_lqr
- '+ encoder quantization, raw d/dt',          Ts_hw, 1, 0,   0,      0,       0,  0, K_lqr
- '+ motor dead zone & friction',              Ts_hw, 1, Vdz, tau_c1, 0,       0,  0, K_lqr
- '+ 1 deg encoder offset  (= HARDWARE)',      Ts_hw, 1, Vdz, tau_c1, off_deg, 0,  0, K_lqr
- 'FIX 1: filtered velocity (30 Hz)',          Ts_hw, 1, Vdz, tau_c1, off_deg, 30, 0, K_lqr
- 'FIX 2: + dead-zone compensation',           Ts_hw, 1, Vdz, tau_c1, off_deg, 30, 1, K_lqr
- 'FIX 3: + offset calibrated (0.1 deg)',      Ts_hw, 1, Vdz, tau_c1, 0.1,     30, 1, K_lqr
- 'OPTION: FIX 3 with arm-tight LQR',          Ts_hw, 1, Vdz, tau_c1, 0.1,     30, 1, K_arm
+ 'Ideal (= Simulink phase 3)',                0,       0, 0,   0,      0,       0,  0,          0.25, 0, K_lqr
+ '+ 5 ms sampling + 1-step delay',            Ts_orig, 0, 0,   0,      0,       0,  0,          0.25, 1, K_lqr
+ '+ encoder quantization, raw d/dt',          Ts_orig, 1, 0,   0,      0,       0,  0,          0.25, 1, K_lqr
+ '+ motor dead zone & friction',              Ts_orig, 1, Vdz, tau_c1, 0,       0,  0,          0.25, 1, K_lqr
+ '+ 1 deg encoder offset  (= HARDWARE)',      Ts_orig, 1, Vdz, tau_c1, off_deg, 0,  0,          0.25, 1, K_lqr
+ '5ms LPF + aggressive DZ (old fix)',         Ts_orig, 1, Vdz, tau_c1, off_deg, 30, 1.0,        0.25, 1, K_lqr
+ 'FIX 1: 2ms discrete LQR + 30Hz LPF',        Ts_hw,   1, Vdz, tau_c1, off_deg, 30, 0,          V_dz_eps, 1, K_lqr_hw
+ 'FIX 2: + gentle DZ comp (0.85x, eps 0.35)', Ts_hw,   1, Vdz, tau_c1, off_deg, 30, V_dz_scale, V_dz_eps, 1, K_lqr_hw
+ 'FIX 3: + offset calibrated (0.1 deg)',      Ts_hw,   1, Vdz, tau_c1, 0.1,     30, V_dz_scale, V_dz_eps, 1, K_lqr_hw
+ 'OPTION: FIX 3 with arm-tight LQR',          Ts_hw,   1, Vdz, tau_c1, 0.1,     30, V_dz_scale, V_dz_eps, 1, K_arm
 };
 
 dt = 2.5e-4;  T = 10;  t = (0:dt:T).';  n = numel(t);
@@ -56,11 +57,11 @@ fprintf('\n%-40s | %4s | %9s | %9s | %7s | %9s | %6s\n', 'Scenario', 'Up?', 'RMS
 fprintf('%s\n', repmat('-', 1, 100));
 R = struct([]);
 for s = 1:size(S,1)
-    [nm, Ts, qz, vdz, tc1, off, fc, dzc, K] = S{s,:};
+    [nm, Ts, qz, vdz, tc1, off, fc, dzs, dze, dly, K] = S{s,:};
     x = [0; deg2rad(3); 0; 0];
     X = zeros(n,4); V = zeros(n,1);
     every = max(1, round(Ts/dt));
-    prev = []; vf = [0 0]; Vk = 0;
+    prev = []; vf = [0 0]; Vk = 0; u_buf = zeros(1, dly + 1);
     a = 0; if fc > 0, a = exp(-2*pi*fc*Ts); end
     for i = 1:n
         if abs(t(i) - 5) < dt/2, x(4) = x(4) + 1.0; end          % tap disturbance
@@ -78,10 +79,11 @@ for s = 1:size(S,1)
                 vf = a*vf + (1-a)*wr;  w = vf;                    % optional low-pass
             end
             u = -K * [th; w.'];
-            if dzc, u = u + vdz*tanh(u/0.25); end                 % dead-zone compensation
+            if dzs > 0, u = u + (dzs*vdz)*tanh(u/dze); end        % dead-zone compensation
             u = min(max(u, -V_max), V_max);
             if Ts > 0, u = sign(u) * round(abs(u)/V_max*255) * V_max/255; end   % 8-bit PWM
-            Vk = u;
+            u_buf = [u_buf(2:end), u];
+            Vk = u_buf(1);
         end
         X(i,:) = x.'; V(i) = Vk;
         f = @(z) furuta_rhs(z, Vk, P, vdz, tc1);
@@ -105,7 +107,7 @@ end
 fprintf('\nK_lqr (current) = %s\nK_arm (option)  = %s\n', mat2str(K_lqr,3), mat2str(K_arm,3));
 
 if makePlots
-    pick = [1 5 8];
+    pick = [1 5 9];
     fig = figure('Name','Simulation vs hardware effects','Position',[100 100 1000 800]);
     lbl = {'\theta_1 (deg)','\theta_0 (deg)','Motor voltage (V)'};
     for p = 1:3
