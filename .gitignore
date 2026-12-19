@@ -11,3 +11,6 @@ work/
 *.bin
 *.hex
 codegen/
+
+# keep the known-good firmware in the backup folder
+!backup/**/*.bin
