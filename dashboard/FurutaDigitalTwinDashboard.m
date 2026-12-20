@@ -513,7 +513,7 @@ classdef FurutaDigitalTwinDashboard < handle
                 case "Live Hardware (ESP32 HIL)"
                     ok = obj.initHardwareHIL();
                     if ~ok, obj.stopRun(); return; end
-                    period = 0.05;
+                    period = 0.065;  % ~15 Hz UI rate keeps USB/CPU light during HIL
                 case "Replay Hardware Log (data/hw_run.mat)"
                     ok = obj.initReplay();
                     if ~ok, obj.stopRun(); return; end
@@ -935,9 +935,14 @@ classdef FurutaDigitalTwinDashboard < handle
                 [t0_u, i0_u] = unique(double(sigs.th0.Time(:)), 'last');
                 if isempty(t0_u), return; end
 
-                % Trim/subsample to ~2000 points max so plots & XCP streaming stay snappy
-                step = max(1, floor(numel(t0_u) / 2000));
-                idx = 1:step:numel(t0_u);
+                % Keep only last 20 s (max ~1000 pts) while streaming live so XCP/UI stays light
+                if numel(t0_u) > 1000 && t0_u(end) > 20
+                    keep = find(t0_u >= t0_u(end) - 20);
+                else
+                    keep = 1:numel(t0_u);
+                end
+                step = max(1, floor(numel(keep) / 1000));
+                idx = keep(1:step:numel(keep));
                 t_sub = t0_u(idx);
 
                 th0d = double(sigs.th0.Data(i0_u));
@@ -988,8 +993,24 @@ classdef FurutaDigitalTwinDashboard < handle
 
                 st = get_param(m, 'SimulationStatus');
                 if strcmp(st, 'stopped')
+                    % Instant pre-flight check so we never waste 2 min building if ESP32 is unplugged
+                    cs = getActiveConfigSet(m);
+                    comNum = char(codertarget.data.getParameterValue(cs, 'HostBoardConnection.ExternalMode_COMPort_specify'));
+                    expectedPort = ['COM' comNum];
+                    % Instant registry check (avoids MATLAB serialportlist hanging on Bluetooth COM3/COM4)
+                    [rStat, rOut] = system('reg query HKLM\HARDWARE\DEVICEMAP\SERIALCOMM');
+                    if rStat == 0
+                        toks = regexp(rOut, 'COM\d+', 'match');
+                        if ~any(strcmpi(toks, expectedPort))
+                            msg = sprintf('%s not found! Plug ESP32 USB in (found: %s)', ...
+                                expectedPort, strjoin(unique(toks), ', '));
+                            obj.StatusLabel.Text = msg;
+                            warning('FurutaDashboard:NoPort', '%s', msg);
+                            return;
+                        end
+                    end
                     Simulink.sdi.clear;
-                    obj.StatusLabel.Text = 'Building / Connecting ESP32 External Mode (Monitor & Tune)...';
+                    obj.StatusLabel.Text = sprintf('Deploying & connecting on %s (hold BOOT if Upload stalls)...', expectedPort);
                     drawnow;
                     set_param(m, 'SimulationCommand', 'start');
                 else
